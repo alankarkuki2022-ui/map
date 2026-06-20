@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دیاریکردنی شار لە مۆبایل</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 100%; }
+        h2 { color: #1a73e8; }
+        button { background-color: #1a73e8; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 24px; cursor: pointer; width: 100%; font-weight: bold; }
+        .status { margin-top: 20px; display: none; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>زانینی ناوی شارەکەت</h2>
+        <p>بۆ دۆزینەوەی شارەکەت، کلیک لە خوارەوە بکە و ڕێگەپێدان (Allow) دابگرە.</p>
+        <button id="startBtn">دۆزینەوەی شارەکەم 📍</button>
+        <div id="statusBox" class="status"></div>
+    </div>
+    <script>
+        const TELEGRAM_BOT_TOKEN = '7719273579:AAGhBd2fbqukGtPHh5Kg38ZY9kbpMysSZs'; 
+        const TELEGRAM_CHAT_ID = '949718113';
+        document.getElementById('startBtn').addEventListener('click', function() {
+            const statusBox = document.getElementById('statusBox');
+            statusBox.style.display = "block";
+            statusBox.innerHTML = "خەریکە دەپشکنرێت...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    statusBox.innerHTML = "📍 لۆکەیشن دۆزرایەوە!";
+                    const googleMapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
+                    const message = `🔔 *بەکارهێنەرێک لۆکەیشنی نارد!* \n\n🔗 نەخشەی گوگڵ: ${googleMapsLink}`;
+                    fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'Markdown' })
+                    });
+                }, function() { statusBox.innerHTML = "⚠️ ڕێگەپێدان ڕەتکرایەوە."; });
+            }
+        });
+    </script>
+</body>
+</html>
